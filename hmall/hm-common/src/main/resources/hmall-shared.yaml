@@ -1,0 +1,52 @@
+spring:
+  config:
+    import: optional:nacos:hmall-shared.yaml?refreshEnabled=true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        group: HMALL_DEMO
+        ip: ${SERVICE_IP:127.0.0.1}
+      config:
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
+        group: HMALL_DEMO
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_ADDR:127.0.0.1:8858}
+  datasource:
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  rabbitmq:
+    host: ${RABBIT_HOST:127.0.0.1}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:hmall}
+    password: ${RABBIT_PASSWORD}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        retry:
+          enabled: true
+          max-attempts: 4
+        default-requeue-rejected: false
+seata:
+  enabled: ${SEATA_ENABLED:true}
+  tx-service-group: hmall-demo-tx
+  service:
+    vgroup-mapping:
+      hmall-demo-tx: default
+    grouplist:
+      default: ${SEATA_ADDR:127.0.0.1:8091}
+server:
+  address: ${SERVICE_BIND:127.0.0.1}
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 3000
+        readTimeout: 10000

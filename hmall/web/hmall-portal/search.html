@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <title>黑马商城</title>
+  <link rel="stylesheet" type="text/css" href="./css/webbase.css" />
+  <link rel="stylesheet" href="./css/index.css"/>
+  <link rel="stylesheet" href="./css/banner.css"/>
+</head>
+
+<body>
+<div id="app" >
+<!--head-->
+<top></top>
+<div class="content">
+  <div style="width: 1210px;text-align: center;margin: auto;">
+    <div class="banner">
+      <a href="/">
+        <div class="logo">
+          <img src="./img/logo.png" alt="1"/>
+        </div>
+      </a>
+
+    </div>
+    <!--关键字搜索-->
+    <div class="search-bar">
+      <div class="search-box">
+        <input title="输入关键字搜索商品" v-model="params.key" type="text" @keyup.enter="handleSearch">
+        <button @click="handleSearch">搜索</button>
+      </div>
+
+    </div>
+    <!-- 已选择过滤项 -->
+    <div class="selected-ops">
+      <div class="open">全部结果：</div>
+      <div class="selected-op" v-for="(v, k) in params.filters" :key="k" @click="deleteFilter(k)">
+        {{filterNames[k]}}：<span>{{v.label || v}} <span class='close'>×</span></span>
+      </div>
+    </div>
+    <!--过滤项-->
+    <div class="filter-list">
+      <div v-for="(v, k) in remainFilter" :key="k">
+        <div class="filter-box">
+          <div class="f-key"><strong>{{filterNames[k]}}</strong></div>
+          <div class="column-divider"></div>
+          <div class="filter-items">
+            <div class="filter-item" @click="clickFilter(k, o)" v-for="(o, j) in v" :key="j"><a href="javascript:void(0)">
+              {{o}}</a></div>
+          </div>
+        </div>
+        <div class="row-divider"></div>
+      </div>
+      <div class="filter-box">
+        <div class="f-key"><strong>价格</strong></div>
+        <div class="column-divider"></div>
+        <div class="filter-items">
+          <div class="filter-item" v-for="(p,j) in prices" :key="j" @click="clickFilter('price',p)">
+            <a href="javascript:void(0)">{{p.label}}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 排序 -->
+    <div class="top-ban">
+      <!--排序条件-->
+      <div class="sort-items">
+        <div class="sort-item" v-for="(item, i) in sortItems" :key="i">
+          <a :class="{selected: selectedSortItem===i}" @click.prevent="handleSort(i)"
+             href="javascript:void(0)">{{item.text}}</a>
+             <span v-if="item.key">
+              <span v-show="!item.desc">△</span>
+              <span v-show="item.desc">▽</span>
+             </span>
+          |
+        </div>
+      </div>
+
+      <!--分页条-->
+      <div class="top-pagination">
+        <span>共 <i style="color: #222;">{{total}}</i> 件商品</span>
+        <span><i style="color: red;">{{params.pageNo}}</i>/{{totalPage}}</span>
+        <a class="btn-arrow" href="#" style="display: inline-block" @click="prePage">&lt;</a>
+        <a class="btn-arrow" href="#" style="display: inline-block" @click="nextPage">&gt;</a>
+      </div>
+    </div>
+    <div class="row-divider" style="margin-bottom: 5px; width: 100%"></div>
+    <!--商品列表-->
+    <p v-if="error" role="alert">{{error}}</p>
+    <p v-else-if="loaded && !items.length">没有找到符合条件的商品</p>
+    <div class="item-list">
+      <div class="item-box" v-for="item in items" :key="item.id">
+        <div class="ad-mark" v-if="item.isAD">
+          <img src="./img/ad.png" width="25"/>
+        </div>
+        <img :src="item.image" :alt="item.rawName || item.name" width="100%" style="height:200px;object-fit:contain"/>
+        <div>
+          <span style="color: #e4393c; font-weight: bold; font-pageSize: 16px">￥</span>
+          <span class="item-price" v-text="util.formatPrice(item.price)"></span>
+        </div>
+        <div class="item-name"><component v-for="(part, i) in item.parts" :key="i"
+            :is="part.em ? 'em' : 'span'" v-text="part.text"></component></div>
+        <div >
+          <span class="item-comment" v-text="comment(item.commentCount)"></span> <span class="item-gray">条评价</span>
+        </div>
+        <div >
+          <span class="item-gray">最近1个月销量 :</span> <span class="item-sold" v-text="comment(item.sold)"></span>
+        </div>
+        <div class="buy-btn-box">
+          <div class="buy-btn" @click="toOrderConfirm(item.id)">
+            <span >立刻购买</span>
+          </div>
+          <div class="buy-btn" @click="add2Cart(item)">
+            <span >加入购物车</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<script src="./js/vue.js"></script>
+<script src="./js/axios.min.js"></script>
+<script src="/shared/http.js"></script>
+<script src="js/common.js"></script>
+<script src="js/top.js"></script>
+
+<script>
+
+  let app = new Vue({
+    el: "#app",
+    data: {
+      filterNames: {
+        category: "分类",
+        brand: "品牌",
+        price: "价格",
+      },
+      prices:[
+        {value: '0-100', label: '100以下'},
+        {value: '100-299', label: '100~299元'},
+        {value: '300-599', label: '300~599元'},
+        {value: '600-899', label: '600~899元'},
+        {value: '900-1599', label: '900~1599元'},
+        {value: '1600-0', label: '1600以上元'},
+      ], // 价格过滤范围
+      filterList: {},// 实时过滤项
+      selectedSortItem: 0, // 选中的排序项
+      sortItems: [
+        { key: "", text: "默认",desc: true},
+        { key: "sold", text: "销量", desc: true},
+        { key: "price", text: "价格",desc: true}
+      ],// 排序字段
+      items: [],// 商品
+      total: 0, // 总条数
+      totalPage: 0, // 总页数
+      params: {
+        key: "", // 搜索关键字
+        pageNo: 1, // 当前页码
+        pageSize: 20, // 每页大小
+        sortBy: "",// 排序字段
+        isAsc: true,
+        filters: {}, // 过滤字段
+      },
+      loaded: false,
+      error: "",
+      requestNo: 0,
+      util
+    },
+    created() {
+      this.params.key = util.getUrlParam("key");
+      this.load();
+    },
+    methods: {
+      handleSort(index) {
+        if (index === this.selectedSortItem) this.sortItems[index].desc = !this.sortItems[index].desc;
+        this.selectedSortItem = index;
+        this.handleSearch();
+      },
+      handleSearch() {
+        this.params.pageNo = 1;
+        this.load();
+      },
+      getParams() {
+        const {filters, ...params} = this.params;
+        const {price, ...facets} = filters;
+        if (price) {
+          const [min, max] = price.value.split("-").map(Number);
+          params.minPrice = min * 100;
+          if (max) params.maxPrice = max * 100;
+        }
+        const sort = this.sortItems[this.selectedSortItem];
+        return {...params, ...facets, sortBy: sort.key, isAsc: !sort.desc};
+      },
+      async load() {
+        const request = ++this.requestNo;
+        const params = this.getParams();
+        this.error = "";
+        try {
+          const [page, filters] = await Promise.all([
+            axios.get("/search/list", {params}), axios.post("/search/filters", params)
+          ]);
+          if (request !== this.requestNo) return;
+          this.items = (page.list || []).map(item => ({...item, parts: this.highlight(item)}));
+          this.total = Number(page.total);
+          this.totalPage = Math.ceil(this.total / this.params.pageSize);
+          this.filterList = filters;
+        } catch (err) {
+          if (request !== this.requestNo) return;
+          this.items = [];
+          this.total = this.totalPage = 0;
+          this.filterList = {};
+          this.error = util.errorMessage(err);
+        } finally {
+          if (request === this.requestNo) this.loaded = true;
+        }
+      },
+      highlight(item) {
+        const raw = item.rawName || item.name;
+        // ES 返回的 <em> 决定高亮区间。Vue 只将文本写入实际的页面。
+        const template = document.createElement("template");
+        template.innerHTML = item.name;
+        const parts = Array.from(template.content.childNodes, n => ({text: n.textContent, em: n.nodeName === "EM"}));
+        return parts.map(p => p.text).join("") === raw ? parts : [{text: raw, em: false}];
+      },
+      prePage() {
+        if (this.params.pageNo > 1) { this.params.pageNo--; this.load(); }
+      },
+      nextPage() {
+        if (this.params.pageNo < this.totalPage) { this.params.pageNo++; this.load(); }
+      },
+      clickFilter(key, option) {
+        this.$set(this.params.filters, key, option);
+        this.handleSearch();
+      },
+      deleteFilter(key) {
+        this.$delete(this.params.filters, key);
+        this.handleSearch();
+      },
+      comment(count) {
+        return count >= 10000 ? Math.floor(count / 10000) + "万+" : count || 0;
+      },
+      toOrderConfirm(id) {
+        location.assign("/order-confirm.html?id=" + encodeURIComponent(id));
+      },
+      async add2Cart(item) {
+        if (!util.requireLogin()) return;
+        try {
+          const {id, name, rawName, image, price, spec} = item;
+          await axios.post("/carts", {itemId: id, name: rawName || name, image, price, spec, num: 1});
+          location.assign("/cart.html");
+        } catch (err) { alert(util.errorMessage(err)); }
+      }
+    },
+    computed: {
+      remainFilter() {
+        return Object.fromEntries(Object.entries(this.filterList).filter(([key, values]) =>
+          !this.params.filters[key] && Array.isArray(values) && values.length > 0));
+      }
+    }
+  });
+</script>
+</body>
+</html>

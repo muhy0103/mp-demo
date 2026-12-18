@@ -1,0 +1,28 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: item
+          uri: lb://item-service
+          predicates:
+            - Path=/items,/items/**
+        - id: cart
+          uri: lb://cart-service
+          predicates:
+            - Path=/carts,/carts/**
+        - id: user
+          uri: lb://user-service
+          predicates:
+            - Path=/users/login,/addresses,/addresses/**
+        - id: trade
+          uri: lb://trade-service
+          predicates:
+            - Path=/orders,/orders/**,/order/status/**
+        - id: pay
+          uri: lb://pay-service
+          predicates:
+            - Path=/pay-orders,/pay-orders/**,/pay/status/**
+        - id: search
+          uri: lb://search-service
+          predicates:
+            - Path=/search/**

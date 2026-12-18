@@ -1,0 +1,9 @@
+server:
+  port: 8085
+spring:
+  application:
+    name: pay-service
+  config:
+    import: classpath:hmall-shared.yaml
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/hmall_demo_pay?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true

@@ -1,0 +1,63 @@
+name: hmall-course
+services:
+  mysql:
+    restart: unless-stopped
+    image: mysql:8.0.39
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      TZ: Asia/Shanghai
+    ports: ["${DB_PORT:-3307}:3306"]
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--default-time-zone=+08:00"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./sql/demo-catalog.sql:/docker-entrypoint-initdb.d/01-catalog.sql:ro
+      - ./sql/item-index-outbox.sql:/docker-entrypoint-initdb.d/02-index.sql:ro
+      - ./sql/commerce.sql:/docker-entrypoint-initdb.d/03-commerce.sql:ro
+  nacos:
+    restart: unless-stopped
+    image: nacos/nacos-server:v2.2.3
+    environment:
+      MODE: standalone
+      JVM_XMS: 256m
+      JVM_XMX: 384m
+      JVM_XMN: 128m
+      NACOS_AUTH_ENABLE: "false"
+    ports: ["8848:8848", "9848:9848"]
+    volumes: [nacos-data:/home/nacos/data]
+  rabbit:
+    restart: unless-stopped
+    image: rabbitmq:3.13.7-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:-hmall}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:?Set RABBIT_PASSWORD in .env}
+    hostname: hmall-rabbit
+    ports: ["5672:5672", "15672:15672"]
+    volumes: [rabbit-data:/var/lib/rabbitmq]
+  seata:
+    restart: unless-stopped
+    image: seataio/seata-server:1.6.1
+    environment:
+      SEATA_IP: ${MIDDLEWARE_HOST:-127.0.0.1}
+      STORE_MODE: file
+      SEATA_PORT: 8091
+      JVM_XMS: 128m
+      JVM_XMX: 256m
+    ports: ["8091:8091"]
+    volumes: [seata-data:/seata-server/sessionStore]
+  elasticsearch:
+    restart: unless-stopped
+    image: hmall-course-elasticsearch:7.17.22-ik
+    build: ./deploy/elasticsearch
+    environment:
+      discovery.type: single-node
+      node.store.allow_mmap: "false"
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    ports: ["9200:9200"]
+    volumes: [es-data:/usr/share/elasticsearch/data]
+volumes:
+  mysql-data:
+  nacos-data:
+  rabbit-data:
+  es-data:
+  seata-data:

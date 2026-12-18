@@ -1,0 +1,37 @@
+# IDEs and local configuration
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.env
+.env.*
+!.env.example
+*.local.md
+application-local.*
+application-*.local.*
+*.pem
+*.p12
+*.pfx
+*.key
+*.jks
+*.keystore
+
+# Generated files and local runtime data
+target/
+.runtime/
+node_modules/
+__pycache__/
+*.pyc
+*.jar
+*.class
+*.log
+*.pid
+*.err
+*.out
+*.tar.gz
+*.zip
+*.bak
+.DS_Store
+Thumbs.db

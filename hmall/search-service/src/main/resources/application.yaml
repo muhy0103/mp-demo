@@ -1,0 +1,10 @@
+server:
+  port: 8086
+spring:
+  application:
+    name: search-service
+  config:
+    import: classpath:hmall-shared.yaml
+hm:
+  search:
+    url: ${ES_URL:http://localhost:9200}

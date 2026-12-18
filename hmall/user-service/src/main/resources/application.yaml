@@ -1,0 +1,11 @@
+server:
+  port: 8083
+spring:
+  application:
+    name: user-service
+  config:
+    import: classpath:hmall-shared.yaml
+  datasource:
+    url: jdbc:mysql://${DB_HOST:127.0.0.1}:${DB_PORT:3306}/hmall_demo_user?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+hm:
+  jwt-secret: ${HM_JWT_SECRET}

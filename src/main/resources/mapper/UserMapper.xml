@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.mp.mapper.UserMapper">
+    <update id="deductBalanceByIds">
+        UPDATE user set balance=balance-#{money} ${ew.customSqlSegment}
+    </update>
+
+
+    <select id="findById" resultType="com.itheima.mp.domain.po.User">
+        select * from user where id=#{id}
+    </select>
+    <select id="queryUserByWrapper" resultType="com.itheima.mp.domain.po.User">
+        select * from user u inner join address a on u.id=a.user_id ${ew.customSqlSegment}
+    </select>
+</mapper>

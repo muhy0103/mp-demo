@@ -1,0 +1,31 @@
+server {
+    listen 80;
+    server_name _;
+    root "/usr/share/nginx/hmall/hmall-portal";
+    index index.html;
+    charset utf-8;
+
+    location /shared/ { alias "/usr/share/nginx/hmall/shared/"; }
+    location /products/ { alias "/usr/share/nginx/hmall/products/"; }
+    location /api/ {
+        proxy_pass http://${GATEWAY_HOST}:${GATEWAY_PORT}/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
+
+server {
+    listen 82;
+    server_name _;
+    root "/usr/share/nginx/hmall/hm-refresh-admin";
+    index index.html;
+    charset utf-8;
+
+    location /shared/ { alias "/usr/share/nginx/hmall/shared/"; }
+    location /products/ { alias "/usr/share/nginx/hmall/products/"; }
+    location /api/ {
+        proxy_pass http://${GATEWAY_HOST}:${GATEWAY_PORT}/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}

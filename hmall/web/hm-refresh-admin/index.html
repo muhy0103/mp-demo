@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>黑马商城管理后台</title>
+  <link href="./css/main.css" rel="stylesheet">
+  <!-- 引入样式 -->
+  <link rel="stylesheet" href="./css/element.css">
+  <link rel="stylesheet" href="./css/index.css">
+
+
+</head>
+<body>
+<div id="app">
+    <menu-list class="menus"></menu-list>
+    <div class="blocks" >
+      <banner></banner>
+      <div id="container">
+        <router-view></router-view>
+      </div>
+    </div>
+</div>
+<script src="./js/vue.js"></script>
+<script src="./js/axios.min.js"></script>
+<script src="/shared/http.js"></script>
+<script src="./js/common.js"></script>
+<!-- 引入组件库 -->
+<script src="./js/element.js"></script>
+<script src="./js/view-router.js"></script>
+<script src="./js/pages/menu.js"></script>
+<script src="./js/pages/banner.js"></script>
+<script src="./js/pages/goods/list.js"></script>
+
+<script>
+  Vue.use(ViewRouter);
+  const router = new ViewRouter({
+    routes: [
+      { path: "/", component: GoodsList },
+      { path: "/goods/list", component: GoodsList }
+    ]
+  })
+  if (util.requireLogin()) new Vue({
+    router,
+    el: "#app",
+    data:{
+      util
+    }
+  })
+</script>
+</body>
+</html>

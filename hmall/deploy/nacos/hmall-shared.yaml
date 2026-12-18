@@ -1,0 +1,4 @@
+hmall:
+  cart:
+    item-query-qps: 100
+    item-query-concurrency: 16
