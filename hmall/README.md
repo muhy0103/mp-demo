@@ -1,5 +1,7 @@
 # 黑马商城微服务课程项目
 
+**[详细部署指南](../docs/deployment.md)** · [配置环境变量](../docs/deployment.md#3-配置商城) · [启动中间件](../docs/deployment.md#4-启动中间件) · [图文验收](../docs/deployment.md#7-验收商城) · [故障排查](../docs/deployment.md#10-按现象排查)
+
 商城前台、商品管理端和 Java 服务已接通。工程入口是本目录的 `pom.xml`，外层 `mp-demo` 用于 MyBatis-Plus 练习。
 
 | 页面 | 地址 | 演示账号 |

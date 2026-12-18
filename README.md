@@ -1,5 +1,9 @@
 # MyBatis-Plus 用户管理与黑马商城微服务
 
+**[从零部署指南](docs/deployment.md)** · [日常启停与更新](docs/deployment.md#8-日常启停与更新) · [端口与日志](docs/deployment.md#9-端口与日志) · [故障排查](docs/deployment.md#10-按现象排查)
+
+首次部署可按 [Windows 同机](docs/deployment.md#4a-windows-同机部署)、[Linux 虚拟机](docs/deployment.md#4b-linux-虚拟机部署) 或 [已有课程镜像包](docs/deployment.md#4c-已有课程镜像包) 选择中间件安装方式。先完成 [商城配置](docs/deployment.md#3-配置商城)，再启动中间件。
+
 这个目录里有两个独立的 Maven 工程。学 MyBatis-Plus 时启动外层 `mp-demo` 就够了。想看商品、购物车和下单流程时启动 `hmall`。两个工程可以同时运行，用户数据彼此独立。
 
 以下快捷命令适用于 Windows。准备 JDK 21 和 Maven 3.9，配置 `JAVA_HOME` 并将 `mvn` 加入 PATH。用户管理练习另外需要安装 MySQL Server 8.0，商城的中间件使用 Docker Compose v2。
@@ -8,7 +12,8 @@
 
 | 目的 | 用户管理练习 | 黑马商城 |
 | --- | --- | --- |
-| 启动 | `.\run.cmd mp` | `.\run.cmd mall` |
+| 首次从源码启动 | `.\run.cmd mp` | `.\run.cmd mall build` |
+| 日常启动 | `.\run.cmd mp` | `.\run.cmd mall` |
 | 停止 Windows 进程 | `.\run.cmd mp stop` | `.\run.cmd mall stop` |
 | 改过 Java 代码后，先停止再编译启动 | `.\run.cmd mp build` | `.\run.cmd mall build` |
 
